@@ -31,12 +31,13 @@ new_fixture() {
   printf '%s\n' "$dir"
 }
 
-# run_case NAME EXPECTED_EXIT EXPECTED_OUTPUT_SUBSTRING SETUP_FUNCTION
+# run_case NAME EXPECTED_EXIT EXPECTED_OUTPUT_SUBSTRING SETUP_FUNCTION [EXTRA_ARG...]
 run_case() {
   local name=$1 want=$2 needle=$3 setup=$4 dir out rc=0
+  shift 4
   dir=$(new_fixture)
   "$setup" "$dir"
-  out=$(bash "$checker" "$dir" 2>&1) || rc=$?
+  out=$(bash "$checker" "$dir" "$@" 2>&1) || rc=$?
   if [[ $rc -eq $want && ( -z $needle || $out == *"$needle"* ) ]]; then
     printf 'PASS  %s (exit %d)\n' "$name" "$rc"
     passed=$((passed + 1))
@@ -179,6 +180,7 @@ run_case "README missing the How I work heading" 1 "missing section heading: ## 
 run_case "README with About and Activity swapped" 1 "out of order" setup_out_of_order_sections
 run_case "missing README.md" 1 "README.md: not found" setup_missing_readme
 run_case "missing root directory is a usage error" 2 "root directory not found" setup_missing_root
+run_case "extra argument is a usage error" 2 "usage: check-profile.sh [root-dir]" setup_clean extra
 
 printf '%d passed, %d failed\n' "$passed" "$failed"
 if [[ $failed -gt 0 ]]; then
