@@ -103,3 +103,21 @@ Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` r
 `gh release list -R konethegreat/agentos-studio`, `.github/workflows/` action upgrades or SHA
 pins are evaluated and verified green on main, and `scripts/check-profile.sh` plus
 `scripts/test-check-profile.sh` validate local `assets/` references and section order cleanly.
+
+## Phase 8: Maintenance
+
+Phases 1 through 7 are complete, open issues are empty, and all three CI workflows (`Check links`,
+`Profile guard`, and `Generate contribution snake`) are passing on main with commit-SHA-pinned
+actions. A follow-up review against `gh release list -R konethegreat/agentos-studio`, the
+`agentos-studio` README, `gh repo list konethegreat`, and `scripts/test-check-profile.sh` found
+three maintenance items to address: AgentOS Studio has published `v2.6.7` as `Latest` while
+`assets/card-agentos-studio.svg` and `README.md` still state `2.0.1`; the AgentOS Studio entry in
+`README.md` still states `13 tools` for `agentos-hub` while the `agentos-studio` README now
+documents `19 tools` (plus six read tools over the Studio store); and `scripts/test-check-profile.sh`
+does not yet cover the extra-argument usage error (`exit 2` when `$# -gt 1`) in
+`scripts/check-profile.sh`.
+
+Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` row of
+`gh release list -R konethegreat/agentos-studio` and the current `agentos-studio` README, all
+README links and statuses pass verification, and `scripts/test-check-profile.sh` plus
+`scripts/check-profile.sh` pass locally and in CI.
