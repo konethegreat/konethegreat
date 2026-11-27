@@ -121,3 +121,23 @@ Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` r
 `gh release list -R konethegreat/agentos-studio` and the current `agentos-studio` README, all
 README links and statuses pass verification, and `scripts/test-check-profile.sh` plus
 `scripts/check-profile.sh` pass locally and in CI.
+
+## Phase 9: Maintenance
+
+Phases 1 through 8 are complete, open issues are empty, and all three CI workflows (`Check links`,
+`Profile guard`, and `Generate contribution snake`) are passing on main with commit-SHA-pinned
+actions. A follow-up review of `docs/agentos/REPORT.md`, `.github/workflows/`, `scripts/check-profile.sh`,
+`scripts/test-check-profile.sh`, `gh repo list konethegreat`, GitHub releases, and live sites found
+three maintenance items to address: `agentos-studio` and active repositories continue to receive
+pushes so `assets/card-agentos-studio.svg` and `README.md` must stay synced to the `Latest` row of
+`gh release list -R konethegreat/agentos-studio` and current upstream READMEs; `scripts/check-profile.sh`
+does not yet reject duplicate expected `## ` section headings or verify that the AgentOS Studio
+release string matches across `assets/card-agentos-studio.svg` and `README.md`; and
+`.github/workflows/links.yml` still pins `lycheeVersion: v0.18.1` (because 0.19.0 removed
+`--exclude-mail`) while `lycheeverse/lychee` is at `lychee-v0.24.2`.
+
+Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` row of
+`gh release list -R konethegreat/agentos-studio` and current upstream READMEs, `scripts/check-profile.sh`
+and `scripts/test-check-profile.sh` cover duplicate section headings and AgentOS Studio release
+consistency, and `.github/workflows/` (`links.yml`, `profile-guard.yml`, `snake.yml`) are audited
+and passing on main.
