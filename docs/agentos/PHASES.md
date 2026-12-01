@@ -141,3 +141,24 @@ Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` r
 and `scripts/test-check-profile.sh` cover duplicate section headings and AgentOS Studio release
 consistency, and `.github/workflows/` (`links.yml`, `profile-guard.yml`, `snake.yml`) are audited
 and passing on main.
+
+## Phase 10: Maintenance
+
+Phases 1 through 9 are complete, open issues are empty, and all three CI workflows (`Check links`
+with `lycheeVersion: v0.24.2`, `Profile guard`, and `Generate contribution snake`) are passing on
+main with 40-char commit-SHA-pinned actions. A follow-up review of `docs/agentos/REPORT.md`,
+`gh repo list konethegreat`, upstream READMEs, `gh release list`, live sites, and
+`scripts/test-check-profile.sh` found three maintenance items to address: the `agentos-studio`
+README now documents `23 tools` in `agentos-hub` (adding Programs: parallel threads with one
+shared memory ledger) while `README.md` still states `19 tools`, and `assets/card-agentos-studio.svg`
+plus `README.md` must stay synced to the `Latest` row of `gh release list -R konethegreat/agentos-studio`;
+`konethegreat/animation-and-game-studio` is public with a live showcase at
+`https://konethegreat.github.io/animation-and-game-studio/` and is not yet linked under
+"Earlier work and learning"; and `scripts/test-check-profile.sh` does not yet exercise the four
+missing-token error branches in `check_agentos_release` of `scripts/check-profile.sh`.
+
+Done when: `assets/card-agentos-studio.svg` and `README.md` match the `Latest` row of
+`gh release list -R konethegreat/agentos-studio` and current upstream READMEs (including the 23-tool
+`agentos-hub` count), `Earlier work and learning` links `animation-and-game-studio` and its live
+showcase with verifiable facts, `scripts/test-check-profile.sh` covers the missing-token branches
+in `check_agentos_release`, and `Check links` plus `Profile guard` pass on main.
