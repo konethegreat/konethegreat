@@ -10,9 +10,11 @@
 #      xmlns="http://www.w3.org/2000/svg" or xmlns:xlink="http://www.w3.org/1999/xlink"
 #      namespace declarations.
 #   4. README.md references a local assets/ or ./assets/ path that is not a file on disk.
-#   5. README.md is missing one of the expected "## " section headings, or they are not in
-#      this order: About, Selected projects, How my agents are built, How I work,
-#      Earlier work and learning, Activity, Connect.
+#   5. README.md is missing one of the expected "## " section headings, has a duplicate
+#      expected "## " section heading, or they are not in this order: About, Selected projects,
+#      How my agents are built, How I work, Earlier work and learning, Activity, Connect.
+#   6. The AgentOS Studio release version in assets/card-agentos-studio.svg (<desc> and
+#      RELEASE <version>) does not match README.md (card alt text and AgentOS Studio heading).
 # Exits 0 with an OK line when everything is clean, and 2 on a usage error.
 #
 # Usage: scripts/check-profile.sh [root-dir]   (root-dir defaults to the repository root)
@@ -233,6 +235,8 @@ check_section_order() {
             prev_index=$i
             prev_title=$title
           fi
+        else
+          report "README.md:$lineno: duplicate section heading: ## $title (first seen at line ${found_line[$i]})"
         fi
         break
       fi
@@ -246,11 +250,83 @@ check_section_order() {
   done
 }
 
+# 6. AgentOS Studio release version must match across card SVG and README.md.
+check_agentos_release() {
+  local svg="assets/card-agentos-studio.svg"
+  [[ -f $svg && -f README.md ]] || return 0
+
+  local ver_re='[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z]+)*'
+  local re_desc="Release ($ver_re)"
+  local re_label="RELEASE ($ver_re)"
+  local re_heading="release ($ver_re)"
+
+  local lineno=0 line
+  local svg_desc_ver="" svg_desc_line=0
+  local svg_label_ver="" svg_label_line=0
+  local readme_alt_ver="" readme_alt_line=0
+  local readme_heading_ver="" readme_heading_line=0
+
+  while IFS= read -r line || [[ -n $line ]]; do
+    lineno=$((lineno + 1))
+    line=${line%$'\r'}
+    if [[ -z $svg_desc_ver && $line == *'<desc'* && $line =~ $re_desc ]]; then
+      svg_desc_ver=${BASH_REMATCH[1]}
+      svg_desc_line=$lineno
+    fi
+    if [[ -z $svg_label_ver && $line == *'RELEASE '* && $line =~ $re_label ]]; then
+      svg_label_ver=${BASH_REMATCH[1]}
+      svg_label_line=$lineno
+    fi
+  done <"$svg"
+
+  if [[ -z $svg_desc_ver ]]; then
+    report "$svg: missing Release <version> in <desc>"
+  fi
+  if [[ -z $svg_label_ver ]]; then
+    report "$svg: missing RELEASE <version> label"
+  fi
+  if [[ -n $svg_desc_ver && -n $svg_label_ver && $svg_desc_ver != "$svg_label_ver" ]]; then
+    report "$svg:$svg_label_line: RELEASE $svg_label_ver does not match <desc> Release $svg_desc_ver (line $svg_desc_line)"
+  fi
+
+  lineno=0
+  while IFS= read -r line || [[ -n $line ]]; do
+    lineno=$((lineno + 1))
+    line=${line%$'\r'}
+    if [[ -z $readme_alt_ver && $line == *'card-agentos-studio.svg'* && $line =~ $re_desc ]]; then
+      readme_alt_ver=${BASH_REMATCH[1]}
+      readme_alt_line=$lineno
+    fi
+    if [[ -z $readme_heading_ver && $line == '**[AgentOS Studio](https://github.com/konethegreat/agentos-studio)**'* && $line =~ $re_heading ]]; then
+      readme_heading_ver=${BASH_REMATCH[1]}
+      readme_heading_line=$lineno
+    fi
+  done <README.md
+
+  if [[ -z $readme_alt_ver ]]; then
+    report "README.md: missing Release <version> in AgentOS Studio card alt text"
+  fi
+  if [[ -z $readme_heading_ver ]]; then
+    report "README.md: missing release <version> in AgentOS Studio project heading"
+  fi
+
+  local expected_ver=${svg_label_ver:-$svg_desc_ver}
+  if [[ -n $expected_ver ]]; then
+    if [[ -n $readme_alt_ver && $readme_alt_ver != "$expected_ver" ]]; then
+      report "README.md:$readme_alt_line: AgentOS Studio card alt Release $readme_alt_ver does not match $svg ($expected_ver)"
+    fi
+    if [[ -n $readme_heading_ver && $readme_heading_ver != "$expected_ver" ]]; then
+      report "README.md:$readme_heading_line: AgentOS Studio project heading release $readme_heading_ver does not match $svg ($expected_ver)"
+    fi
+  fi
+}
+
 check_dashes
 check_readme_images
 check_svg_refs
 check_asset_paths
 check_section_order
+check_agentos_release
 
 if [[ $failures -gt 0 ]]; then
   printf 'check-profile: FAILED with %d finding(s)\n' "$failures"

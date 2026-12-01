@@ -154,6 +154,25 @@ setup_missing_root() {
   rm -rf "$1"
 }
 
+setup_duplicate_section() {
+  printf '\n## About\n' >>"$1/README.md"
+}
+
+setup_mismatched_release_heading() {
+  sed -i.bak 's/\(\*\*\[AgentOS Studio\][^\n]*\)release [0-9][0-9.]*/\1release 0.0.0/' "$1/README.md"
+  rm -f "$1/README.md.bak"
+}
+
+setup_mismatched_release_alt() {
+  sed -i.bak '/card-agentos-studio\.svg/s/Release [0-9][0-9.]*/Release 0.0.0/' "$1/README.md"
+  rm -f "$1/README.md.bak"
+}
+
+setup_mismatched_release_svg_label() {
+  sed -i.bak 's/RELEASE [0-9][0-9.]*/RELEASE 0.0.0/' "$1/assets/card-agentos-studio.svg"
+  rm -f "$1/assets/card-agentos-studio.svg.bak"
+}
+
 echo "Testing scripts/check-profile.sh"
 run_case "clean copy of the repository" 0 "check-profile: OK" setup_clean
 run_case "em dash in README.md" 1 "README.md:" setup_em_dash_readme
@@ -181,6 +200,10 @@ run_case "README with About and Activity swapped" 1 "out of order" setup_out_of_
 run_case "missing README.md" 1 "README.md: not found" setup_missing_readme
 run_case "missing root directory is a usage error" 2 "root directory not found" setup_missing_root
 run_case "extra argument is a usage error" 2 "usage: check-profile.sh [root-dir]" setup_clean extra
+run_case "README with a duplicate ## About heading" 1 "duplicate section heading: ## About" setup_duplicate_section
+run_case "README AgentOS Studio heading release drift" 1 "AgentOS Studio project heading release 0.0.0 does not match" setup_mismatched_release_heading
+run_case "README AgentOS Studio card alt release drift" 1 "AgentOS Studio card alt Release 0.0.0 does not match" setup_mismatched_release_alt
+run_case "SVG AgentOS Studio RELEASE label drift" 1 "RELEASE 0.0.0 does not match <desc>" setup_mismatched_release_svg_label
 
 printf '%d passed, %d failed\n' "$passed" "$failed"
 if [[ $failed -gt 0 ]]; then
