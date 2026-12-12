@@ -173,6 +173,26 @@ setup_mismatched_release_svg_label() {
   rm -f "$1/assets/card-agentos-studio.svg.bak"
 }
 
+setup_missing_release_svg_desc() {
+  sed -i.bak '/<desc/s/Release [0-9][0-9A-Za-z.-]*//' "$1/assets/card-agentos-studio.svg"
+  rm -f "$1/assets/card-agentos-studio.svg.bak"
+}
+
+setup_missing_release_svg_label() {
+  sed -i.bak 's/RELEASE [0-9][0-9A-Za-z.-]*/RELEASE/' "$1/assets/card-agentos-studio.svg"
+  rm -f "$1/assets/card-agentos-studio.svg.bak"
+}
+
+setup_missing_release_alt() {
+  sed -i.bak '/card-agentos-studio\.svg/s/Release [0-9][0-9A-Za-z.-]*//' "$1/README.md"
+  rm -f "$1/README.md.bak"
+}
+
+setup_missing_release_heading() {
+  sed -i.bak '/\*\*\[AgentOS Studio\]/s/release [0-9][0-9A-Za-z.-]*//' "$1/README.md"
+  rm -f "$1/README.md.bak"
+}
+
 echo "Testing scripts/check-profile.sh"
 run_case "clean copy of the repository" 0 "check-profile: OK" setup_clean
 run_case "em dash in README.md" 1 "README.md:" setup_em_dash_readme
@@ -204,6 +224,10 @@ run_case "README with a duplicate ## About heading" 1 "duplicate section heading
 run_case "README AgentOS Studio heading release drift" 1 "AgentOS Studio project heading release 0.0.0 does not match" setup_mismatched_release_heading
 run_case "README AgentOS Studio card alt release drift" 1 "AgentOS Studio card alt Release 0.0.0 does not match" setup_mismatched_release_alt
 run_case "SVG AgentOS Studio RELEASE label drift" 1 "RELEASE 0.0.0 does not match <desc>" setup_mismatched_release_svg_label
+run_case "SVG AgentOS Studio missing Release in <desc>" 1 "missing Release <version> in <desc>" setup_missing_release_svg_desc
+run_case "SVG AgentOS Studio missing RELEASE label" 1 "missing RELEASE <version> label" setup_missing_release_svg_label
+run_case "README AgentOS Studio missing Release in card alt text" 1 "missing Release <version> in AgentOS Studio card alt text" setup_missing_release_alt
+run_case "README AgentOS Studio missing release in project heading" 1 "missing release <version> in AgentOS Studio project heading" setup_missing_release_heading
 
 printf '%d passed, %d failed\n' "$passed" "$failed"
 if [[ $failed -gt 0 ]]; then
