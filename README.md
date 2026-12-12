@@ -146,8 +146,11 @@ Also public: the [K-ONE IT SOLUTIONS website source](https://github.com/konetheg
 a historical [React/Express/MongoDB social-media prototype](https://github.com/konethegreat/k-one-solutions-media)
 that needs further maintenance, [UI Vault](https://github.com/konethegreat/ui-vault) (a provenance-first index
 of UI and UX patterns; live at [konethegreat.github.io/ui-vault](https://konethegreat.github.io/ui-vault/)),
-and [Reservoir](https://github.com/konethegreat/reservoir) (a community-grown memory of South African culture,
-in planning; docs at [konethegreat.github.io/reservoir](https://konethegreat.github.io/reservoir/)).
+[Reservoir](https://github.com/konethegreat/reservoir) (a community-grown memory of South African culture,
+in planning; docs at [konethegreat.github.io/reservoir](https://konethegreat.github.io/reservoir/)),
+and [Animation and Game Studio](https://github.com/konethegreat/animation-and-game-studio) (2D and 3D animation
+plus playable games, built in public; live showcase at
+[konethegreat.github.io/animation-and-game-studio](https://konethegreat.github.io/animation-and-game-studio/)).
 
 Legal and engineering demos: [TimeLex v2](https://github.com/konethegreat/timelex-automated-time-tracking-v2)
 (a legal time-review prototype with tenant-scoped drafts, approval into a time ledger and a simulated
